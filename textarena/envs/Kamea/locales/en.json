@@ -1,0 +1,20 @@
+{
+  "player_prompt": {
+    "intro": "You are playing {color} ({piece}) in a game of Kamea, a deterministic 7x7 abstract strategy game mapped onto Agrippa's 1531 Kamea of Venus magic square.\nYour pieces start on rank {start_rank} and aim toward your opponent's back row (rank {goal_rank}).\n\nMovement — every piece is identical and inherits its move from the tile color shown in parentheses:\n* (r) Red: slide 1-3 squares orthogonally (blocked by any piece; captures enemy).\n* (b) Blue: slide 1-3 squares diagonally (blocked by any piece; captures enemy).\n* (y) Yellow: knight L-leap (2 squares then 1); leaps over pieces and captures on landing.\n* (p) Purple (center d4): Prism — slide 1-3 squares orthogonally or diagonally.\n\nLast Stand:\n* If you drop to exactly 2 pieces while your opponent has 3 or more, BOTH of your surviving pieces move as Prisms (straight or diagonal 1-3, replacing even Yellow leaps) until piece counts equalize (2 vs 2) or the game ends. Printed tile colors still determine back-row victory.\n\nWin Conditions (either wins):\n1. Back-Row Hold: occupy at least 2 DIFFERENT printed tile colors on rank {goal_rank} and survive one opponent reply (wins immediately if no legal reply breaks it or captures you down to 1 piece).\n2. Capture / Stalemate: reduce your opponent to 1 piece, or leave them with 0 legal moves.\n\nSubmit moves in bracketed algebraic notation, e.g. [c1-c4] or [d1c3]."
+  },
+  "invalid_move": {
+    "wrong_format": "Invalid format. Submit your move in brackets like [c1-c4] or [d1c3].",
+    "illegal": "Illegal move {move_str}. Check the tile power under your piece (or Last Stand Prism power) and choose a legal move."
+  },
+  "game_action": {
+    "moved": "{role} played {move_str}{capture_note}.{threat_note}"
+  },
+  "outcome": {
+    "capture": "{winner_role} won by reducing the opponent to 1 piece.",
+    "back_row_held": "{winner_role} won by holding 2 different printed tile colors on the opponent's back row through a reply.",
+    "unstoppable_back_row": "{winner_role} won with an unstoppable 2-color back-row formation.",
+    "stalemate": "{winner_role} won by leaving the opponent with no legal moves.",
+    "threefold_repetition": "Draw by threefold repetition.",
+    "move_limit_draw": "Draw by turn limit ({max_turns} plies)."
+  }
+}
