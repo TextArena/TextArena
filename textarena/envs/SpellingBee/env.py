@@ -41,10 +41,11 @@ class SpellingBeeEnv(ta.Env):
 
     def step(self, action: str) -> Tuple[bool, ta.Info]:
         self.state.add_observation(from_id=self.state.current_player_id, message=action, observation_type=ta.ObservationType.PLAYER_ACTION)
-        match = re.search(r"\[(\w+)\]", action.strip().lower()) # extract provided word
+        words = re.findall(r"\[(\w+)\]", action.strip().lower())
         reason = None
-        if match:
-            word = match.group(1)
+        if words:
+            # Players may quote an earlier word before submitting their own.
+            word = words[-1]
             # check if the word is longer/equal than the last word, and not a repeated word
             if len(self.state.game_state["word_history"])!=0 and len(word) < len(self.state.game_state["word_history"][-1]): reason="The submitted word is shorter than the previous word."
             elif word in self.state.game_state["word_history"]: reason="The submitted word has been submitted before."
