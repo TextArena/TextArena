@@ -287,6 +287,10 @@ class Wrapper(Env):
 
 
 class ObservationWrapper(Wrapper):
+    def reset(self, num_players: int , seed: Optional[int] = None, lang_mapping: Optional[Dict[int, str]] = None):
+        self.full_observations = {} # start every game with an empty transcript
+        return super().reset(num_players=num_players, seed=seed, lang_mapping=lang_mapping)
+
     def get_observation(self):
         player_id, observation = self.env.get_observation()
         return player_id, self.observation(player_id, observation)
