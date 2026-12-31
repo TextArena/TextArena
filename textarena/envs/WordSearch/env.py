@@ -22,7 +22,6 @@ class WordSearchEnv(ta.Env):
         self.hardcore = hardcore
         self.max_turns = max_turns
         self.num_words = 5
-        self.num_incorrect_tries = 20
 
         ## load the word list
         self.word_list = words.words("en") if self.hardcore else words.words("en-basic")
@@ -32,6 +31,7 @@ class WordSearchEnv(ta.Env):
 
     def reset(self, num_players: int, seed: Optional[int] = None):
         """ Reset the environment """
+        self.num_incorrect_tries = 20
         self.state = ta.SinglePlayerState(num_players=num_players, seed=seed, max_turns=self.max_turns) ## initialise the game state
         self.game_board, self.placed_words = self._generate_word_search() ## load the game board
         ## reset the state
@@ -55,7 +55,7 @@ class WordSearchEnv(ta.Env):
             "For instance, if you want to find the word 'HELLO' starting at row 1, column 1 and ending at row 1, column 5, enter '[1 1 1 5]'.\n"
             "\nGuidelines:\n"
             "- Each guess must be unique; you cannot repeat the same guess.\n"
-            "- You have a total of 20 incorrect attempts remaining.\n"
+            f"- You have a total of {self.num_incorrect_tries} incorrect attempts remaining.\n"
             "- The history of your attempts will be recorded below.\n\n"
             "Make your guesses carefully and strategically. Good luck, Player {player_id}! Let's see how many words you can find!\n"
         )
