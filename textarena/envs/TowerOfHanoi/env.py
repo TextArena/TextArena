@@ -121,32 +121,35 @@ class TowerOfHanoiEnv(ta.Env):
         self.state.add_observation(message=action, observation_type=ta.ObservationType.PLAYER_ACTION) ## update the observation
         matches = re.compile(r"\[\s*([ABC])\s*,?\s*([ABC])\s*\]",re.IGNORECASE).findall(action)
 
-        if not matches:
+        if len(matches) != 1:
             self.state.set_invalid_move(reward=self._get_percentage_completion(), reason=self.m("invalid_move", "wrong_format"))
-        else:
-            for match in matches:
-                source, target = match
-                source = source.upper(); target = target.upper()
-                if source not in self.state.game_state['towers'] or target not in self.state.game_state['towers']: 
-                    self.state.set_invalid_move(reward=self._get_percentage_completion(), reason=self.m("invalid_move", "invalid_tower")); break
-                elif not self.state.game_state['towers'][source]:
-                    self.state.set_invalid_move(reward=self._get_percentage_completion(), reason=self.m("invalid_move", "empty_tower")); break
-                elif source == target:
-                    self.state.set_invalid_move(reward=self._get_percentage_completion(), reason=self.m("invalid_move", "same_tower")); break
-                elif self.state.game_state['towers'][target] and self.state.game_state['towers'][target][-1] < self.state.game_state['towers'][source][-1]:
-                    self.state.set_invalid_move(reward=self._get_percentage_completion(), reason=self.m("invalid_move", "larger_on_smaller"))
-                else:
-                    self.state.game_state['towers'][target].append(self.state.game_state["towers"][source].pop())
-                    self.state.add_observation(message=self.m("game_action", "moved", disk=self.state.game_state['towers'][target][-1], source=source, target=target), observation_type=ta.ObservationType.GAME_ACTION_DESCRIPTION)
-                    self.state.add_observation(message=self.m("board", "current_board", board=self._render_board()), observation_type=ta.ObservationType.GAME_BOARD)
+            return self.state.step()
 
-            if self.state.game_state['towers']["C"] == list(range(self.num_disks, 0, -1)): ## check if the game is over
-                self.state.set_outcome(reward=1, reason=self.m("outcome", "win"))   
-                   
-            elif self.state.check_turn_limit():
-                pct_complete = self._get_percentage_completion()
-                self.state.set_outcome(reward=pct_complete, reason=self.m("outcome", "turn_limit", pct=round(pct_complete * 100)))
-            
+        source, target = (tower.upper() for tower in matches[0])
+        towers = self.state.game_state["towers"]
+        if not towers[source]:
+            error = "empty_tower"
+        elif source == target:
+            error = "same_tower"
+        elif towers[target] and towers[target][-1] < towers[source][-1]:
+            error = "larger_on_smaller"
+        else:
+            error = None
+        if error:
+            self.state.set_invalid_move(reward=self._get_percentage_completion(), reason=self.m("invalid_move", error))
+            return self.state.step()
+
+        disk = towers[source].pop()
+        towers[target].append(disk)
+        self.state.add_observation(message=self.m("game_action", "moved", disk=disk, source=source, target=target), observation_type=ta.ObservationType.GAME_ACTION_DESCRIPTION)
+        self.state.add_observation(message=self.m("board", "current_board", board=self._render_board()), observation_type=ta.ObservationType.GAME_BOARD)
+
+        if len(towers["C"]) == self.num_disks:
+            self.state.set_outcome(reward=1, reason=self.m("outcome", "win"))
+        elif self.state.turn + 1 >= self.max_turns:  # State.step counts the move below.
+            pct_complete = self._get_percentage_completion()
+            self.state.set_outcome(reward=pct_complete, reason=self.m("outcome", "turn_limit", pct=round(pct_complete * 100)))
+
         return self.state.step()
     
     def _get_percentage_completion(self) -> float:
