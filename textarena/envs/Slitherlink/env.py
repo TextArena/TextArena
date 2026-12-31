@@ -101,12 +101,12 @@ class SlitherlinkEnv(ta.Env):
 
         m = self._ACTION_RE.fullmatch(action.strip().lower())
         if not m:
-            self.state.set_invalid_move(self._progress(), self.m("invalid_move", "wrong_format"))
+            self.state.set_invalid_move(reason=self.m("invalid_move", "wrong_format"), reward=self._progress())
             return self.state.step()
 
         kind, r, c = m.group(1), int(m.group(2)), int(m.group(3))
         if not self._valid_edge(kind, r, c):
-            self.state.set_invalid_move(self._progress(), self.m("invalid_move", "out_of_bounds"))
+            self.state.set_invalid_move(reason=self.m("invalid_move", "out_of_bounds"), reward=self._progress())
             return self.state.step()
 
         self._toggle_edge(kind, r, c)

@@ -45,20 +45,20 @@ class CountdownEnv(ta.Env):
         # Parse and validate action
         parsed_action = self._parse_action(action)
         if parsed_action is None:
-            self.state.set_invalid_move(self._calculate_progress(), self.m("invalid_move", "wrong_format"))
+            self.state.set_invalid_move(reason=self.m("invalid_move", "wrong_format"), reward=self._calculate_progress())
             return self.state.step()
         
         i, j, op = parsed_action
         
         # Validate indices
         if not self._validate_indices(i, j):
-            self.state.set_invalid_move(self._calculate_progress(), self.m("invalid_move", "invalid_indices", max_index=len(self.numbers)-1))
+            self.state.set_invalid_move(reason=self.m("invalid_move", "invalid_indices", max_index=len(self.numbers)-1), reward=self._calculate_progress())
             return self.state.step()
 
         # Execute operation
         result = self._execute_operation(i, j, op)
         if result is None:
-            self.state.set_invalid_move(self._calculate_progress(), self.m("invalid_move", "invalid_operation"))
+            self.state.set_invalid_move(reason=self.m("invalid_move", "invalid_operation"), reward=self._calculate_progress())
             return self.state.step()
 
         # Update game state
